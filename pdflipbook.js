@@ -451,8 +451,19 @@
       if (self.destroyed) return;
       // isEvalSupported:false is defense-in-depth against font-handling
       // exploits in untrusted PDFs (see CVE-2024-4367)
-      var src = { isEvalSupported: false };
-      if (self.opts.data) src.data = self.opts.data; else src.url = self.opts.url;
+      var src = {
+      isEvalSupported: false,
+      // Progressive / range loading
+      disableAutoFetch: false,   // keep prefetching nearby pages
+      disableStream: false,      // allow streaming
+      disableRange: false,       // allow HTTP Range requests
+      rangeChunkSize: 65536      // 64 KB chunks (good default)
+      };
+      if (self.opts.data) {
+        src.data = self.opts.data;
+      } else {
+      src.url = self.opts.url;
+      }
       var task = pdfjsLib.getDocument(src);
       task.onProgress = function (p) {
         if (p.total) {
